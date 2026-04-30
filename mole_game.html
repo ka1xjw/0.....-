@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>두더지 팡! - 백점 돌파 모드</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f0f9ff;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            transition: background-color 0.3s; /* 배경색 변화 부드럽게 */
+        }
+
+        .game-container {
+            text-align: center;
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 5px solid #ffde59;
+            position: relative;
+        }
+
+        #score {
+            font-size: 4rem;
+            color: #ff5757;
+            margin: 0;
+            display: block;
+        }
+
+        /* 100단위 돌파 애니메이션 */
+        .fever-score {
+            animation: fever 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            color: #ffde59 !important;
+            text-shadow: 0 0 20px rgba(255, 222, 89, 0.8);
+        }
+
+        @keyframes fever {
+            0% { transform: scale(1); }
+            50% { transform: scale(2.5); rotate: 10deg; }
+            100% { transform: scale(1); rotate: 0deg; }
+        }
+
+        /* 화면 번쩍임 효과 */
+        .flash {
+            animation: flash-bg 0.3s ease-out;
+        }
+
+        @keyframes flash-bg {
+            0% { background-color: #ffffff; }
+            50% { background-color: #ffde59; }
+            100% { background-color: #f0f9ff; }
+        }
+
+        .mole-btn {
+            font-size: 8rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s ease;
+            outline: none;
+        }
+
+        .mole-btn:active {
+            transform: scale(1.2);
+        }
+
+        .controls { margin-top: 30px; }
+        button.control-btn {
+            padding: 10px 20px; font-weight: bold; border: none;
+            border-radius: 15px; cursor: pointer; margin: 0 5px;
+        }
+        #start-btn { background-color: #4caf50; color: white; }
+        #reset-btn { background-color: #ff9800; color: white; }
+    </style>
+</head>
+<body id="body">
+
+    <div class="game-container">
+        <div id="timer" style="font-size: 1.2rem; font-weight: bold; color: #777;">시간: 10초</div>
+        <h2 id="score">0</h2>
+
+        <button id="mole" class="mole-btn" onclick="count(event)">
+            <div id="mole-emoji">🦔</div>
+        </button>
+
+        <div class="controls">
+            <button id="start-btn" class="control-btn" onclick="startGame()">⏱️ 10초 도전</button>
+            <button id="reset-btn" class="control-btn" onclick="resetGame()">🔄 초기화</button>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let timeLeft = 10;
+        let timerId = null;
+        let isPlaying = false;
+        let lastFeverMilestone = 0; // 마지막으로 애니메이션이 터진 백단위 점수
+
+        const scoreDisplay = document.getElementById('score');
+        const body = document.getElementById('body');
+
+        function count(event) {
+            if (!isPlaying) return;
+
+            let prevScore = score;
+            score += event.shiftKey ? 100 : 1;
+            scoreDisplay.innerText = score;
+
+            // 백 단위 돌파 체크 (현재 점수가 다음 백 단위를 넘었을 때)
+            let currentMilestone = Math.floor(score / 100);
+            if (currentMilestone > lastFeverMilestone) {
+                triggerFever();
+                lastFeverMilestone = currentMilestone;
+            }
+
+            // 일반 클릭 애니메이션
+            scoreDisplay.style.transform = "scale(1.1)";
+            setTimeout(() => scoreDisplay.style.transform = "scale(1)", 50);
+        }
+
+        // 백 점 단위 돌파 시 강력한 시각 효과
+        function triggerFever() {
+            // 점수판 확대 애니메이션
+            scoreDisplay.classList.remove('fever-score');
+            void scoreDisplay.offsetWidth; 
+            scoreDisplay.classList.add('fever-score');
+
+            // 배경 번쩍임
+            body.classList.remove('flash');
+            void body.offsetWidth;
+            body.classList.add('flash');
+        }
+
+        function startGame() {
+            resetGame();
+            isPlaying = true;
+            document.getElementById('start-btn').disabled = true;
+            timerId = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timer').innerText = `시간: ${timeLeft}초`;
+                if (timeLeft <= 0) endGame();
+            }, 1000);
+        }
+
+        function endGame() {
+            isPlaying = false;
+            clearInterval(timerId);
+            document.getElementById('start-btn').disabled = false;
+            alert(`게임 종료! 최종 점수: ${score}점! 🎉`);
+        }
+
+        function resetGame() {
+            score = 0;
+            timeLeft = 10;
+            lastFeverMilestone = 0;
+            isPlaying = false;
+            clearInterval(timerId);
+            scoreDisplay.innerText = "0";
+            scoreDisplay.classList.remove('fever-score');
+            document.getElementById('timer').innerText = "시간: 10초";
+            document.getElementById('start-btn').disabled = false;
+        }
+    </script>
+</body>
+</html>
